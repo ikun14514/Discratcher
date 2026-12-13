@@ -44,6 +44,13 @@ const GIVE_UP_AFTER_FAILURES: usize = 8;
 /// that. Measured on a GUD0N behind an Initio bridge, evicting at the outer edge moved
 /// the phase of an inner target by 2.3 degrees and of an outer target by -1.7.
 const EVICT_SECTORS: u32 = 8192;
+/// How far a rung's own phases may spread before the position is not trusted. A drive
+/// that holds its speed gives two or three degrees; one that changed speed or retried
+/// reads while the rung was taken gives five and more, and its mean is then off by
+/// several degrees as well. Such a rung is measured again, and dropped if it never
+/// steadies: four scattered rungs out of 56 were enough to leave a cubic fit at 1.67
+/// degrees of residual against a read noise of half a degree.
+const MAX_RUNG_STD_DEG: f64 = 4.0;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -141,6 +148,9 @@ impl Session<'_> {
     }
 
     fn measure(&mut self, reference: u32, target: u32, reps: usize) -> Result<Measurement, String> {
+        // A rung whose phases scatter is measured again and the steadiest attempt kept:
+        // one that never steadies goes back to the caller to be dropped.
+        let mut steadiest: Option<Measurement> = None;
         for _ in 0..RETRIES {
             self.check()?;
             let (mut refs, mut tgts) = (Vec::with_capacity(reps), Vec::with_capacity(reps));
@@ -156,9 +166,15 @@ impl Session<'_> {
             }
             self.period_ns = fit.period_ns;
             let phases: Vec<f64> = tgts.iter().map(|t| phase_deg(*t, &fit)).collect();
-            return Ok(Measurement { stats: circular_stats(&phases), period_ns: fit.period_ns });
+            let m = Measurement { stats: circular_stats(&phases), period_ns: fit.period_ns };
+            if m.stats.std_deg <= MAX_RUNG_STD_DEG {
+                return Ok(m);
+            }
+            if steadiest.as_ref().map_or(true, |b| m.stats.std_deg < b.stats.std_deg) {
+                steadiest = Some(m);
+            }
         }
-        Err("这个位置读取不稳定，已跳过".into())
+        steadiest.ok_or_else(|| "这个位置读取不稳定，已跳过".into())
     }
 
     fn probe_period(&mut self, lba: u32) -> Result<PeriodFit, String> {
@@ -357,6 +373,17 @@ pub fn run_ladder(
                 continue;
             }
         };
+        // A rung whose phases never steadied says nothing about the geometry: the drive
+        // changed speed or retried reads while it was taken. Drop the position and let
+        // another one take its place rather than let it pull the fit apart.
+        if m.stats.std_deg > MAX_RUNG_STD_DEG {
+            on_status("这个位置读数太散，已跳过");
+            rejected.push(lba);
+            if rejected.len() > cfg.max_targets {
+                return Err("被放弃的阶梯太多，光驱对这张光盘读取不稳定".into());
+            }
+            continue;
+        }
         failures_in_a_row = 0;
         let n = completion_bit(lba);
         let predicted = match &model {
