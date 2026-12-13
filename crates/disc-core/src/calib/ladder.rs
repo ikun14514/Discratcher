@@ -37,6 +37,13 @@ const MISFIT_FACTOR: f64 = 2.5;
 /// half a minute, and a drive that could not measure once spent 40 minutes skipping
 /// every rung before saying so (issue #100).
 const GIVE_UP_AFTER_FAILURES: usize = 8;
+/// How far from the target the cache-evicting read goes when the drive cannot bypass its
+/// own cache. Far enough to push the target out of any drive's buffer, near enough that
+/// the seek does not change the spindle speed on the way: a long seek shifts the phase of
+/// every read by an amount that depends on where it started, and the fit cannot absorb
+/// that. Measured on a GUD0N behind an Initio bridge, evicting at the outer edge moved
+/// the phase of an inner target by 2.3 degrees and of an outer target by -1.7.
+const EVICT_SECTORS: u32 = 8192;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -94,7 +101,6 @@ struct Session<'a> {
     rng: SplitMix64,
     period_ns: f64,
     total: u32,
-    far_lba: u32,
     shape: LadderShape,
 }
 
@@ -120,8 +126,16 @@ impl Session<'_> {
         self.drive.host_wait(wait);
         let fua = self.drive.supports_fua();
         if !fua {
-            let far = if lba > self.total / 2 { self.far_lba / 4 } else { self.far_lba };
-            self.drive.read_timed(far, false)?;
+            // The same offset for the reference and for the target, so whatever the
+            // eviction costs cancels out of the phase between them.
+            let evict = if lba + EVICT_SECTORS < self.total {
+                lba + EVICT_SECTORS
+            } else if lba >= EVICT_SECTORS {
+                lba - EVICT_SECTORS
+            } else {
+                self.total - 1
+            };
+            self.drive.read_timed(evict, false)?;
         }
         Ok(self.drive.read_timed(lba, fua)?.t_end_ns)
     }
@@ -243,7 +257,7 @@ pub fn run_ladder(
     if let Err(e) = drive.set_read_speed(shape.read_speed_kbps) {
         on_status(&format!("读速没有设上，测量可能不稳定：{e}"));
     }
-    let mut s = Session { drive, cancel, rng: SplitMix64(cfg.seed), period_ns: 25e6, total, far_lba: align(total - 2048), shape: media.ladder() };
+    let mut s = Session { drive, cancel, rng: SplitMix64(cfg.seed), period_ns: 25e6, total, shape: media.ladder() };
     for lba in [0, total / 4, total / 2, total / 2 + total / 4] {
         s.check()?;
         s.drive.read_timed(align(lba), false)?;
