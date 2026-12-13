@@ -338,6 +338,22 @@ pub fn eject(id: &str) -> Result<(), String> {
     Err("这个平台没有光驱后端".into())
 }
 
+/// The shortest gap between two reads of one sector that still looks like the drive went
+/// back to the medium. Even the fastest drive has to wait for the sector to come round
+/// again, which takes milliseconds; a cache answers in about one.
+#[cfg(any(target_os = "windows", test))]
+const MIN_MEDIA_GAP_NS: f64 = 3.0e6;
+
+/// Whether the gaps between repeated reads of one sector show that FUA reaches the
+/// medium. Bridges are free to ignore the bit and answer from their own cache, and a
+/// timed read that comes out of a cache measures the bridge instead of the spindle.
+/// Judging by the smallest gap errs towards "it does not": the only cost of that is one
+/// extra read per sample, while trusting a cache ruins every measurement.
+#[cfg(any(target_os = "windows", test))]
+pub(crate) fn fua_reaches_media(gaps_ns: &[f64]) -> bool {
+    gaps_ns.iter().copied().fold(f64::INFINITY, f64::min) >= MIN_MEDIA_GAP_NS
+}
+
 /// Switches a drive that booted in quiet CLV mode into CAV mode by cycling the spindle,
 /// lifting speed limits, reading sequentially past the 2x CLV threshold, and re-locking
 /// `target_kbps`. `exec` takes `(cdb, data_out, data)`. Returns whether the reads
@@ -1168,5 +1184,27 @@ mod tests {
         assert_eq!(d.disc, DiscUse::None);
         assert!(!d.disc.burnable());
         assert!(!d.rewritable);
+    }
+}
+
+#[cfg(test)]
+mod fua_tests {
+    use super::fua_reaches_media;
+
+    #[test]
+    fn a_cache_answers_faster_than_a_turn() {
+        // An Initio USB bridge that ignores FUA: repeats of one sector come back in
+        // about a millisecond, now and then in four.
+        assert!(!fua_reaches_media(&[4.62e6, 1.00e6, 1.68e6, 4.33e6, 4.20e6]));
+    }
+
+    #[test]
+    fn waiting_for_the_sector_is_media() {
+        assert!(fua_reaches_media(&[24.99e6, 25.00e6, 25.01e6]));
+    }
+
+    #[test]
+    fn no_gap_says_nothing() {
+        assert!(fua_reaches_media(&[]));
     }
 }

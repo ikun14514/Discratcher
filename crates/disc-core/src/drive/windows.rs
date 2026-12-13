@@ -167,6 +167,8 @@ fn command_name(op: u8) -> &'static str {
 pub struct WinDrive {
     h: HANDLE,
     epoch: Instant,
+    /// Whether FUA really reaches the medium here; see `detect_fua`.
+    fua: bool,
 }
 
 unsafe impl Send for WinDrive {}
@@ -339,6 +341,34 @@ impl WinDrive {
         Ok(mmc::parse_capacity(&b))
     }
 
+    /// Whether FUA really reaches the medium. Bridges are free to ignore the bit and
+    /// answer from their own cache, and a timed read that comes out of a cache measures
+    /// the bridge instead of the spindle. Reads one sector a few times and leaves it to
+    /// `fua_reaches_media`; a drive that cannot be read at all keeps the old answer.
+    fn detect_fua(&mut self) -> bool {
+        const READS: usize = 6;
+        let Ok(capacity) = self.read_capacity() else { return true };
+        if capacity < 16_384 {
+            return true;
+        }
+        let lba = (capacity / 2) & !0xF;
+        let mut b = [0u8; 2048];
+        let mut gaps = Vec::with_capacity(READS);
+        let mut last = None;
+        for _ in 0..READS {
+            let started = Instant::now();
+            if self.exec(&mmc::read12(lba, 1, true), Some(&mut b)).is_err() {
+                return true;
+            }
+            let now = started.elapsed().as_nanos() as f64;
+            if let Some(previous) = last {
+                gaps.push(now - previous);
+            }
+            last = Some(now);
+        }
+        super::fua_reaches_media(&gaps)
+    }
+
     fn current_profile(&mut self) -> Option<u16> {
         let mut b = [0u8; 8];
         self.exec(&GET_CURRENT_PROFILE, Some(&mut b)).ok()?;
@@ -454,7 +484,7 @@ impl TimedDrive for WinDrive {
     }
 
     fn supports_fua(&self) -> bool {
-        true
+        self.fua
     }
 
     fn set_read_speed(&mut self, kbps: u16) -> Result<(), String> {
@@ -492,11 +522,13 @@ fn open_handle(id: &str, access: u32) -> Result<WinDrive, i32> {
     if h == INVALID_HANDLE_VALUE {
         return Err(std::io::Error::last_os_error().raw_os_error().unwrap_or(0));
     }
-    Ok(WinDrive { h, epoch: Instant::now() })
+    Ok(WinDrive { h, epoch: Instant::now(), fua: true })
 }
 
 pub fn open(id: &str) -> Result<Box<dyn TimedDrive>, String> {
-    Ok(Box::new(open_rw(id)?))
+    let mut drive = open_rw(id)?;
+    drive.fua = drive.detect_fua();
+    Ok(Box::new(drive))
 }
 
 fn open_rw(id: &str) -> Result<WinDrive, String> {

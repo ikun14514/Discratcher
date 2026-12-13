@@ -248,7 +248,16 @@ pub fn run_ladder(
         s.check()?;
         s.drive.read_timed(align(lba), false)?;
     }
-    s.settle(reference)?;
+    // The switch to CAV that steadies a hunting drive sits behind this gate, so a drive
+    // that never settles gets one chance at it before the run gives up. `wake_cav`
+    // settles again itself and reports the same error when it still cannot.
+    if let Err(e) = s.settle(reference) {
+        if e == "已取消" {
+            return Err(e);
+        }
+        on_status("转速没能稳定，尝试切换恒定转速模式");
+        s.wake_cav(reference, on_status)?;
+    }
 
     let inner_probe = align((total as f64 * 0.08) as u32).max(lo);
     let can_probe_clv = inner_probe.abs_diff(reference) >= total / 5;
