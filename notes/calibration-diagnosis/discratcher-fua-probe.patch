@@ -1,0 +1,198 @@
+diff --git a/crates/disc-core/src/calib/ladder.rs b/crates/disc-core/src/calib/ladder.rs
+index df33c23..e0df299 100644
+--- a/crates/disc-core/src/calib/ladder.rs
++++ b/crates/disc-core/src/calib/ladder.rs
+@@ -37,6 +37,13 @@ const MISFIT_FACTOR: f64 = 2.5;
+ /// half a minute, and a drive that could not measure once spent 40 minutes skipping
+ /// every rung before saying so (issue #100).
+ const GIVE_UP_AFTER_FAILURES: usize = 8;
++/// How far from the target the cache-evicting read goes when the drive cannot bypass its
++/// own cache. Far enough to push the target out of any drive's buffer, near enough that
++/// the seek does not change the spindle speed on the way: a long seek shifts the phase of
++/// every read by an amount that depends on where it started, and the fit cannot absorb
++/// that. Measured on a GUD0N behind an Initio bridge, evicting at the outer edge moved
++/// the phase of an inner target by 2.3 degrees and of an outer target by -1.7.
++const EVICT_SECTORS: u32 = 8192;
+ 
+ #[derive(Clone, Debug, Serialize, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+@@ -94,7 +101,6 @@ struct Session<'a> {
+     rng: SplitMix64,
+     period_ns: f64,
+     total: u32,
+-    far_lba: u32,
+     shape: LadderShape,
+ }
+ 
+@@ -120,8 +126,16 @@ impl Session<'_> {
+         self.drive.host_wait(wait);
+         let fua = self.drive.supports_fua();
+         if !fua {
+-            let far = if lba > self.total / 2 { self.far_lba / 4 } else { self.far_lba };
+-            self.drive.read_timed(far, false)?;
++            // The same offset for the reference and for the target, so whatever the
++            // eviction costs cancels out of the phase between them.
++            let evict = if lba + EVICT_SECTORS < self.total {
++                lba + EVICT_SECTORS
++            } else if lba >= EVICT_SECTORS {
++                lba - EVICT_SECTORS
++            } else {
++                self.total - 1
++            };
++            self.drive.read_timed(evict, false)?;
+         }
+         Ok(self.drive.read_timed(lba, fua)?.t_end_ns)
+     }
+@@ -243,12 +257,21 @@ pub fn run_ladder(
+     if let Err(e) = drive.set_read_speed(shape.read_speed_kbps) {
+         on_status(&format!("读速没有设上，测量可能不稳定：{e}"));
+     }
+-    let mut s = Session { drive, cancel, rng: SplitMix64(cfg.seed), period_ns: 25e6, total, far_lba: align(total - 2048), shape: media.ladder() };
++    let mut s = Session { drive, cancel, rng: SplitMix64(cfg.seed), period_ns: 25e6, total, shape: media.ladder() };
+     for lba in [0, total / 4, total / 2, total / 2 + total / 4] {
+         s.check()?;
+         s.drive.read_timed(align(lba), false)?;
+     }
+-    s.settle(reference)?;
++    // The switch to CAV that steadies a hunting drive sits behind this gate, so a drive
++    // that never settles gets one chance at it before the run gives up. `wake_cav`
++    // settles again itself and reports the same error when it still cannot.
++    if let Err(e) = s.settle(reference) {
++        if e == "已取消" {
++            return Err(e);
++        }
++        on_status("转速没能稳定，尝试切换恒定转速模式");
++        s.wake_cav(reference, on_status)?;
++    }
+ 
+     let inner_probe = align((total as f64 * 0.08) as u32).max(lo);
+     let can_probe_clv = inner_probe.abs_diff(reference) >= total / 5;
+diff --git a/crates/disc-core/src/drive/mod.rs b/crates/disc-core/src/drive/mod.rs
+index e799773..8f4c766 100644
+--- a/crates/disc-core/src/drive/mod.rs
++++ b/crates/disc-core/src/drive/mod.rs
+@@ -338,6 +338,22 @@ pub fn eject(id: &str) -> Result<(), String> {
+     Err("这个平台没有光驱后端".into())
+ }
+ 
++/// The shortest gap between two reads of one sector that still looks like the drive went
++/// back to the medium. Even the fastest drive has to wait for the sector to come round
++/// again, which takes milliseconds; a cache answers in about one.
++#[cfg(any(target_os = "windows", test))]
++const MIN_MEDIA_GAP_NS: f64 = 3.0e6;
++
++/// Whether the gaps between repeated reads of one sector show that FUA reaches the
++/// medium. Bridges are free to ignore the bit and answer from their own cache, and a
++/// timed read that comes out of a cache measures the bridge instead of the spindle.
++/// Judging by the smallest gap errs towards "it does not": the only cost of that is one
++/// extra read per sample, while trusting a cache ruins every measurement.
++#[cfg(any(target_os = "windows", test))]
++pub(crate) fn fua_reaches_media(gaps_ns: &[f64]) -> bool {
++    gaps_ns.iter().copied().fold(f64::INFINITY, f64::min) >= MIN_MEDIA_GAP_NS
++}
++
+ /// Switches a drive that booted in quiet CLV mode into CAV mode by cycling the spindle,
+ /// lifting speed limits, reading sequentially past the 2x CLV threshold, and re-locking
+ /// `target_kbps`. `exec` takes `(cdb, data_out, data)`. Returns whether the reads
+@@ -1169,4 +1185,26 @@ mod tests {
+         assert!(!d.disc.burnable());
+         assert!(!d.rewritable);
+     }
+-}
+\ No newline at end of file
++}
++
++#[cfg(test)]
++mod fua_tests {
++    use super::fua_reaches_media;
++
++    #[test]
++    fn a_cache_answers_faster_than_a_turn() {
++        // An Initio USB bridge that ignores FUA: repeats of one sector come back in
++        // about a millisecond, now and then in four.
++        assert!(!fua_reaches_media(&[4.62e6, 1.00e6, 1.68e6, 4.33e6, 4.20e6]));
++    }
++
++    #[test]
++    fn waiting_for_the_sector_is_media() {
++        assert!(fua_reaches_media(&[24.99e6, 25.00e6, 25.01e6]));
++    }
++
++    #[test]
++    fn no_gap_says_nothing() {
++        assert!(fua_reaches_media(&[]));
++    }
++}
+diff --git a/crates/disc-core/src/drive/windows.rs b/crates/disc-core/src/drive/windows.rs
+index e871302..af32f8f 100644
+--- a/crates/disc-core/src/drive/windows.rs
++++ b/crates/disc-core/src/drive/windows.rs
+@@ -167,6 +167,8 @@ fn command_name(op: u8) -> &'static str {
+ pub struct WinDrive {
+     h: HANDLE,
+     epoch: Instant,
++    /// Whether FUA really reaches the medium here; see `detect_fua`.
++    fua: bool,
+ }
+ 
+ unsafe impl Send for WinDrive {}
+@@ -339,6 +341,34 @@ impl WinDrive {
+         Ok(mmc::parse_capacity(&b))
+     }
+ 
++    /// Whether FUA really reaches the medium. Bridges are free to ignore the bit and
++    /// answer from their own cache, and a timed read that comes out of a cache measures
++    /// the bridge instead of the spindle. Reads one sector a few times and leaves it to
++    /// `fua_reaches_media`; a drive that cannot be read at all keeps the old answer.
++    fn detect_fua(&mut self) -> bool {
++        const READS: usize = 6;
++        let Ok(capacity) = self.read_capacity() else { return true };
++        if capacity < 16_384 {
++            return true;
++        }
++        let lba = (capacity / 2) & !0xF;
++        let mut b = [0u8; 2048];
++        let mut gaps = Vec::with_capacity(READS);
++        let mut last = None;
++        for _ in 0..READS {
++            let started = Instant::now();
++            if self.exec(&mmc::read12(lba, 1, true), Some(&mut b)).is_err() {
++                return true;
++            }
++            let now = started.elapsed().as_nanos() as f64;
++            if let Some(previous) = last {
++                gaps.push(now - previous);
++            }
++            last = Some(now);
++        }
++        super::fua_reaches_media(&gaps)
++    }
++
+     fn current_profile(&mut self) -> Option<u16> {
+         let mut b = [0u8; 8];
+         self.exec(&GET_CURRENT_PROFILE, Some(&mut b)).ok()?;
+@@ -454,7 +484,7 @@ impl TimedDrive for WinDrive {
+     }
+ 
+     fn supports_fua(&self) -> bool {
+-        true
++        self.fua
+     }
+ 
+     fn set_read_speed(&mut self, kbps: u16) -> Result<(), String> {
+@@ -492,11 +522,13 @@ fn open_handle(id: &str, access: u32) -> Result<WinDrive, i32> {
+     if h == INVALID_HANDLE_VALUE {
+         return Err(std::io::Error::last_os_error().raw_os_error().unwrap_or(0));
+     }
+-    Ok(WinDrive { h, epoch: Instant::now() })
++    Ok(WinDrive { h, epoch: Instant::now(), fua: true })
+ }
+ 
+ pub fn open(id: &str) -> Result<Box<dyn TimedDrive>, String> {
+-    Ok(Box::new(open_rw(id)?))
++    let mut drive = open_rw(id)?;
++    drive.fua = drive.detect_fua();
++    Ok(Box::new(drive))
+ }
+ 
+ fn open_rw(id: &str) -> Result<WinDrive, String> {
