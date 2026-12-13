@@ -32,5 +32,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: discratcher-windows-x64
-          path: src-tauri/target/release/discratcher.exe
+          path: target/release/discratcher.exe
           if-no-files-found: error
