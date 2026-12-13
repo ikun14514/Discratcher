@@ -57,6 +57,11 @@ const MAX_RUNG_STD_DEG: f64 = 4.0;
 /// drags the fit after it. At 45 degrees a run drifted from 6 to 43 degrees of residual
 /// over twenty rungs and ended with the pitch fitted negative, inner radius above outer.
 const MAX_RESIDUAL_DEG: f64 = 20.0;
+/// A point further from the model than this, or than three robust sigmas of the points
+/// already kept, is not geometry: it is one rung measured badly, and a cubic cannot
+/// follow it. The floor keeps a young model from rejecting good rungs; the sigmas let a
+/// disc with real ripples keep its own shape.
+const RESIDUAL_FLOOR_DEG: f64 = 3.0;
 /// How far from a dropped position the next attempt is made. Close enough that the model
 /// keeps an anchor at that radius: a hole in the sequence lets the prediction drift until
 /// the turns come out wrong.
@@ -332,6 +337,8 @@ pub fn run_ladder(
     let mut failures_in_a_row = 0usize;
     // Positions to try again after one was dropped, taken before the ladder moves on.
     let mut retries: Vec<u32> = Vec::new();
+    // What the points kept so far sit from the model, for judging the next one.
+    let mut residuals: Vec<f64> = Vec::new();
     // A dropped position is tried again a little further along, so the model keeps an
     // anchor at that radius instead of the ladder jumping somewhere else.
     let retry_lba = |lba: u32| {
@@ -426,7 +433,15 @@ pub fn run_ladder(
         let pri = if enough { None } else { Some(priors(media)) };
         let fit = fit_constant(&points, n_ref, (u, v), pri)?;
         let residual = fit.predict_deg(n) - unwrapped;
-        if residual.abs() > MAX_RESIDUAL_DEG && points.len() > 4 {
+        // How far the points kept so far sit from the model, as a robust sigma: a rung
+        // further out than three of those is not part of the same disc shape.
+        let limit = {
+            let mut spread: Vec<f64> = residuals.iter().map(|r| r.abs()).collect();
+            spread.sort_by(f64::total_cmp);
+            let sigma = if spread.len() >= 8 { 1.4826 * spread[spread.len() / 2] } else { 0.0 };
+            RESIDUAL_FLOOR_DEG.max(3.0 * sigma).min(MAX_RESIDUAL_DEG)
+        };
+        if residual.abs() > limit && points.len() > 4 {
             points.pop();
             rejected.push(lba);
             retries.push(retry_lba(lba));
@@ -436,6 +451,7 @@ pub fn run_ladder(
             }
             continue;
         }
+        residuals.push(residual);
         u = fit.u;
         v = fit.v;
         let radius_mm = bit_mm * (fit.u * fit.u + fit.v * n / PI).sqrt();
