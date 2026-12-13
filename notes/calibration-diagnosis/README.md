@@ -17,6 +17,8 @@ the pull request stays clean.
 | `probes/validate2.py` | `wake_cav` plus far and near eviction |
 | `probes/validate3.py` | the FUA probe criterion, cold start, cost per sample |
 | `probes/validate4.py` | phase bias by eviction distance (the evidence for `03bbde3`) |
+| `probes/validate5.py` | spindle period by radius: CAV or CLV, and top read speed |
+| `probes/validate6.py` | are the scattered rungs reproducible (the evidence for `fb710fa`) |
 | `probes/fua_test.rs` | `fua_reaches_media` on its own, runnable with plain `rustc` |
 
 ## Hardware these were measured on

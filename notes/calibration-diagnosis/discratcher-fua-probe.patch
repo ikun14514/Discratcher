@@ -1,8 +1,8 @@
 diff --git a/crates/disc-core/src/calib/ladder.rs b/crates/disc-core/src/calib/ladder.rs
-index df33c23..e0df299 100644
+index df33c23..6ed3255 100644
 --- a/crates/disc-core/src/calib/ladder.rs
 +++ b/crates/disc-core/src/calib/ladder.rs
-@@ -37,6 +37,13 @@ const MISFIT_FACTOR: f64 = 2.5;
+@@ -37,6 +37,20 @@ const MISFIT_FACTOR: f64 = 2.5;
  /// half a minute, and a drive that could not measure once spent 40 minutes skipping
  /// every rung before saying so (issue #100).
  const GIVE_UP_AFTER_FAILURES: usize = 8;
@@ -13,10 +13,17 @@ index df33c23..e0df299 100644
 +/// that. Measured on a GUD0N behind an Initio bridge, evicting at the outer edge moved
 +/// the phase of an inner target by 2.3 degrees and of an outer target by -1.7.
 +const EVICT_SECTORS: u32 = 8192;
++/// How far a rung's own phases may spread before the position is not trusted. A drive
++/// that holds its speed gives two or three degrees; one that changed speed or retried
++/// reads while the rung was taken gives five and more, and its mean is then off by
++/// several degrees as well. Such a rung is measured again, and dropped if it never
++/// steadies: four scattered rungs out of 56 were enough to leave a cubic fit at 1.67
++/// degrees of residual against a read noise of half a degree.
++const MAX_RUNG_STD_DEG: f64 = 4.0;
  
  #[derive(Clone, Debug, Serialize, Deserialize)]
  #[serde(rename_all = "camelCase")]
-@@ -94,7 +101,6 @@ struct Session<'a> {
+@@ -94,7 +108,6 @@ struct Session<'a> {
      rng: SplitMix64,
      period_ns: f64,
      total: u32,
@@ -24,7 +31,7 @@ index df33c23..e0df299 100644
      shape: LadderShape,
  }
  
-@@ -120,8 +126,16 @@ impl Session<'_> {
+@@ -120,13 +133,24 @@ impl Session<'_> {
          self.drive.host_wait(wait);
          let fua = self.drive.supports_fua();
          if !fua {
@@ -43,7 +50,33 @@ index df33c23..e0df299 100644
          }
          Ok(self.drive.read_timed(lba, fua)?.t_end_ns)
      }
-@@ -243,12 +257,21 @@ pub fn run_ladder(
+ 
+     fn measure(&mut self, reference: u32, target: u32, reps: usize) -> Result<Measurement, String> {
++        // A rung whose phases scatter is measured again and the steadiest attempt kept:
++        // one that never steadies goes back to the caller to be dropped.
++        let mut steadiest: Option<Measurement> = None;
+         for _ in 0..RETRIES {
+             self.check()?;
+             let (mut refs, mut tgts) = (Vec::with_capacity(reps), Vec::with_capacity(reps));
+@@ -142,9 +166,15 @@ impl Session<'_> {
+             }
+             self.period_ns = fit.period_ns;
+             let phases: Vec<f64> = tgts.iter().map(|t| phase_deg(*t, &fit)).collect();
+-            return Ok(Measurement { stats: circular_stats(&phases), period_ns: fit.period_ns });
++            let m = Measurement { stats: circular_stats(&phases), period_ns: fit.period_ns };
++            if m.stats.std_deg <= MAX_RUNG_STD_DEG {
++                return Ok(m);
++            }
++            if steadiest.as_ref().map_or(true, |b| m.stats.std_deg < b.stats.std_deg) {
++                steadiest = Some(m);
++            }
+         }
+-        Err("这个位置读取不稳定，已跳过".into())
++        steadiest.ok_or_else(|| "这个位置读取不稳定，已跳过".into())
+     }
+ 
+     fn probe_period(&mut self, lba: u32) -> Result<PeriodFit, String> {
+@@ -243,12 +273,21 @@ pub fn run_ladder(
      if let Err(e) = drive.set_read_speed(shape.read_speed_kbps) {
          on_status(&format!("读速没有设上，测量可能不稳定：{e}"));
      }
@@ -67,6 +100,24 @@ index df33c23..e0df299 100644
  
      let inner_probe = align((total as f64 * 0.08) as u32).max(lo);
      let can_probe_clv = inner_probe.abs_diff(reference) >= total / 5;
+@@ -334,6 +373,17 @@ pub fn run_ladder(
+                 continue;
+             }
+         };
++        // A rung whose phases never steadied says nothing about the geometry: the drive
++        // changed speed or retried reads while it was taken. Drop the position and let
++        // another one take its place rather than let it pull the fit apart.
++        if m.stats.std_deg > MAX_RUNG_STD_DEG {
++            on_status("这个位置读数太散，已跳过");
++            rejected.push(lba);
++            if rejected.len() > cfg.max_targets {
++                return Err("被放弃的阶梯太多，光驱对这张光盘读取不稳定".into());
++            }
++            continue;
++        }
+         failures_in_a_row = 0;
+         let n = completion_bit(lba);
+         let predicted = match &model {
 diff --git a/crates/disc-core/src/drive/mod.rs b/crates/disc-core/src/drive/mod.rs
 index e799773..8f4c766 100644
 --- a/crates/disc-core/src/drive/mod.rs

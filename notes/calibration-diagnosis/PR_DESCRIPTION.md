@@ -58,6 +58,8 @@ against a read noise of well under a degree. The second commit is what fixes tha
    if it still cannot.
 4. `calib/ladder.rs` — evict the cache with a read 8192 sectors from the target instead
    of one at the outer edge.
+5. `calib/ladder.rs` — a rung whose own phases never steady is measured again, and the
+   position is dropped when the steadiest attempt still spreads more than four degrees.
 
 ## Why the eviction has to be near
 
@@ -80,6 +82,23 @@ the target cancels whatever the eviction costs. It also makes a sample cost 143.
 instead of 371.7 ms, so a ladder takes about 11 minutes rather than 29.
 
 This changes behaviour for macOS USB drives too, which reach the same eviction path.
+
+## Why scattered rungs have to go
+
+With near eviction the ladder still came out `suspect`, at 1.67 degrees of residual
+against a read noise of half a degree. The per-rung table shows where it came from: 52
+of 56 rungs sit within 1.5 degrees, and four sit at −3.75, −4.08, −4.09 and −8.74. Those
+four also carry a sigma of 0.71–0.82 where the rest carry 0.2–0.45.
+
+Re-measuring them three times each on the same disc gives a phase spread of 5–13 degrees
+every time, while clean rungs give 2–4, and the reference fit stays coherent at 0.996 or
+better throughout. So the drive changed speed or retried reads while those rungs were
+taken, and `measure()` could not see it: it only retried on a reference fit below
+`MIN_COHERENCE`. Dropping the four leaves about 0.8 degrees of residual.
+
+`measure()` now keeps the steadiest of its attempts, and `run_ladder` drops a position
+whose steadiest attempt still spreads more than `MAX_RUNG_STD_DEG`, so another position
+takes its place.
 
 ## Notes for review
 
