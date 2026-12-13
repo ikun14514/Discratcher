@@ -51,6 +51,16 @@ const EVICT_SECTORS: u32 = 8192;
 /// steadies: four scattered rungs out of 56 were enough to leave a cubic fit at 1.67
 /// degrees of residual against a read noise of half a degree.
 const MAX_RUNG_STD_DEG: f64 = 4.0;
+/// How far a measured point may sit from the model before it is not kept. The ladder
+/// resolves a rung's whole turns from the model the rungs before it built, so a point the
+/// model misses by tens of degrees is already a turn count going wrong, and keeping it
+/// drags the fit after it. At 45 degrees a run drifted from 6 to 43 degrees of residual
+/// over twenty rungs and ended with the pitch fitted negative, inner radius above outer.
+const MAX_RESIDUAL_DEG: f64 = 20.0;
+/// How far from a dropped position the next attempt is made. Close enough that the model
+/// keeps an anchor at that radius: a hole in the sequence lets the prediction drift until
+/// the turns come out wrong.
+const RETRY_SECTORS: u32 = 4096;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -320,9 +330,23 @@ pub fn run_ladder(
     let mut model: Option<ConstFit> = None;
     let mut rejected: Vec<u32> = Vec::new();
     let mut failures_in_a_row = 0usize;
+    // Positions to try again after one was dropped, taken before the ladder moves on.
+    let mut retries: Vec<u32> = Vec::new();
+    // A dropped position is tried again a little further along, so the model keeps an
+    // anchor at that radius instead of the ladder jumping somewhere else.
+    let retry_lba = |lba: u32| {
+        let forward = lba.saturating_add(RETRY_SECTORS);
+        if forward < hi {
+            align(forward)
+        } else {
+            align(lba.saturating_sub(RETRY_SECTORS))
+        }
+    };
 
     while rows.len() < cfg.max_targets {
-        let lba = if rows.len() < near.len() {
+        let lba = if let Some(l) = retries.pop() {
+            l
+        } else if rows.len() < near.len() {
             near[rows.len()]
         } else {
             let Some(l) = pick_next(&grid, &points, &rejected, model.as_ref(), reference, media) else { break };
@@ -379,6 +403,7 @@ pub fn run_ladder(
         if m.stats.std_deg > MAX_RUNG_STD_DEG {
             on_status("这个位置读数太散，已跳过");
             rejected.push(lba);
+            retries.push(retry_lba(lba));
             if rejected.len() > cfg.max_targets {
                 return Err("被放弃的阶梯太多，光驱对这张光盘读取不稳定".into());
             }
@@ -401,9 +426,10 @@ pub fn run_ladder(
         let pri = if enough { None } else { Some(priors(media)) };
         let fit = fit_constant(&points, n_ref, (u, v), pri)?;
         let residual = fit.predict_deg(n) - unwrapped;
-        if residual.abs() > 45.0 && points.len() > 4 {
+        if residual.abs() > MAX_RESIDUAL_DEG && points.len() > 4 {
             points.pop();
             rejected.push(lba);
+            retries.push(retry_lba(lba));
             on_status("跳过一个不可靠的测量点");
             if rejected.len() > cfg.max_targets {
                 return Err("被放弃的阶梯太多，光驱对这张光盘读取不稳定".into());
