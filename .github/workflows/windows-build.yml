@@ -27,7 +27,9 @@ jobs:
       - name: Build frontend
         run: pnpm build
       - name: Build app
-        run: cargo build --release -p discratcher
+        # custom-protocol is what tauri build passes: without it the app is a dev build
+        # that loads the UI from devUrl (localhost:1437) instead of the embedded assets.
+        run: cargo build --release -p discratcher --features tauri/custom-protocol
       - name: Upload exe
         uses: actions/upload-artifact@v4
         with:
