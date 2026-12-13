@@ -1,0 +1,22 @@
+{
+  "driveModel": "hp BDDVDRW CT10L YC09",
+  "mediaId": "RITEK F16",
+  "stamperCode": "VR5F16-01294",
+  "brand": "M&G晨光 DVD+R 行业系列",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.048190745548855,
+  "outerRadiusMm": 58.02648947315576,
+  "pitchLinear": 0.000024209909881965306,
+  "pitchQuadratic": -0.00006263102398130035,
+  "pitchCubic": 0.000044339855001146614,
+  "basePitchUm": 0.740203023580572,
+  "rmsResidualDeg": 0.16679996243550974,
+  "measuredSpanMm": [
+    25.181202271643507,
+    57.05714408542049
+  ],
+  "createdAt": "2026-12-08T06:11:20.807Z",
+  "color": "",
+  "id": "issue-107"
+}

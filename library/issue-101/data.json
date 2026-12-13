@@ -1,0 +1,22 @@
+{
+  "driveModel": "Optiarc DVD RW AD-7230S 1.D2",
+  "mediaId": "MCC 004",
+  "stamperCode": "MCC 004",
+  "brand": "铼德",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.09811556779833,
+  "outerRadiusMm": 58.0256282664813,
+  "pitchLinear": 0.0001428954785516045,
+  "pitchQuadratic": -0.0002800045461057507,
+  "pitchCubic": 0.00016781397244836806,
+  "basePitchUm": 0.7395247352180758,
+  "rmsResidualDeg": 0.9257766171402269,
+  "measuredSpanMm": [
+    25.227828186463196,
+    57.05714227722056
+  ],
+  "createdAt": "2026-12-06T19:56:56.286Z",
+  "color": "",
+  "id": "issue-101"
+}

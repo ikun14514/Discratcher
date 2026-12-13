@@ -1,0 +1,22 @@
+{
+  "driveModel": "ASUS BW-12D1S-U E401",
+  "mediaId": "RITEKF1",
+  "stamperCode": "DR5F6O-50",
+  "brand": "铼德 DVD-R 16X",
+  "color": "#87a1a8",
+  "totalSectors": 2297888,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.06311643270683,
+  "outerRadiusMm": 58.22719861045155,
+  "pitchLinear": -0.00021531243978924845,
+  "pitchQuadratic": 0.0003209882136794018,
+  "pitchCubic": -0.0001501384767076989,
+  "basePitchUm": 0.7453333305707175,
+  "rmsResidualDeg": 4.338147559506365,
+  "measuredSpanMm": [
+    25.204808323675145,
+    57.25333705700382
+  ],
+  "createdAt": "2026-12-11T17:16:14.925Z",
+  "id": "issue-131"
+}

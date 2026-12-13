@@ -1,0 +1,22 @@
+{
+  "driveModel": "MATSHITA DVD-RAM UJ870BJ 1.02",
+  "mediaId": "OPTODISCR016",
+  "stamperCode": "OPTODISC-516S 010 011004",
+  "brand": "铼德 DVD-R 16X",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.9113749156443,
+  "outerRadiusMm": 57.9031108895569,
+  "pitchLinear": -0.000010744695393404758,
+  "pitchQuadratic": 0.000008602590901070548,
+  "pitchCubic": 0.00000800182038650367,
+  "basePitchUm": 0.7381501139387797,
+  "rmsResidualDeg": 0.4462165926478672,
+  "measuredSpanMm": [
+    25.04748110325847,
+    56.93435884802147
+  ],
+  "createdAt": "2026-12-04T17:12:37.736Z",
+  "color": "",
+  "id": "issue-93"
+}

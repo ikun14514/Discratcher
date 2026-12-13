@@ -1,0 +1,22 @@
+{
+  "driveModel": "PIONEER DVD-RW  DVR-219L 1.02",
+  "mediaId": "RITEKF1",
+  "stamperCode": "DR5F6O-PW104",
+  "brand": "铼德浦科特DVD-R",
+  "totalSectors": 2298496,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.063125451098337,
+  "outerRadiusMm": 58.233706045092205,
+  "pitchLinear": 0.00002406027688683437,
+  "pitchQuadratic": -0.000018223114178087407,
+  "pitchCubic": -0.00000861255598164886,
+  "basePitchUm": 0.7453042035037784,
+  "rmsResidualDeg": 1.067424058495028,
+  "measuredSpanMm": [
+    25.20502405216831,
+    57.259640202300574
+  ],
+  "createdAt": "2026-12-09T04:06:40.207Z",
+  "color": "",
+  "id": "issue-113"
+}

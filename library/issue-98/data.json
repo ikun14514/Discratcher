@@ -1,0 +1,22 @@
+{
+  "driveModel": "HL-DT-ST DVDRAM GP65BN60 GL61",
+  "mediaId": "RITEKF1",
+  "stamperCode": "铼德幻影 DVD-R",
+  "brand": "",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.063105335126743,
+  "outerRadiusMm": 58.198108089697136,
+  "pitchLinear": 0.0000018045430000486328,
+  "pitchQuadratic": -0.000009962025840433387,
+  "pitchCubic": 0.000010726714524583029,
+  "basePitchUm": 0.7453083187220364,
+  "rmsResidualDeg": 0.3924832006978062,
+  "measuredSpanMm": [
+    25.203076064519628,
+    57.22495041126668
+  ],
+  "createdAt": "2026-12-06T06:59:24.160Z",
+  "color": "",
+  "id": "issue-98"
+}

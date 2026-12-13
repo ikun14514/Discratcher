@@ -1,0 +1,22 @@
+{
+  "driveModel": "HL-DT-ST DVDRAM GUE1N MEH2",
+  "mediaId": "RITEKF1",
+  "stamperCode": "DR5F6O-30556",
+  "brand": "铼德 DVD-R 16X Y",
+  "color": "#ffa1e0",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.11195820196923,
+  "outerRadiusMm": 58.18283645418346,
+  "pitchLinear": 0.000004317255802654518,
+  "pitchQuadratic": -0.00000776283444540228,
+  "pitchCubic": 0.00000301734834755607,
+  "basePitchUm": 0.7442119671447059,
+  "rmsResidualDeg": 0.09868587132364422,
+  "measuredSpanMm": [
+    25.610134505413544,
+    57.21087369145785
+  ],
+  "createdAt": "2026-12-11T14:56:38.394Z",
+  "id": "issue-126"
+}

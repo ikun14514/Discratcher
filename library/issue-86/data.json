@@ -1,0 +1,22 @@
+{
+  "driveModel": "PIONEER DVD-RW  DVR-221L 1.00",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMDR47G-CFMWM13-5001 65KB0306",
+  "brand": "拾荒者",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.966302,
+  "outerRadiusMm": 57.925409,
+  "pitchLinear": 0.000158373,
+  "pitchQuadratic": -0.000394717,
+  "pitchCubic": 0.000268879,
+  "basePitchUm": 0.7381262815420407,
+  "rmsResidualDeg": 0,
+  "measuredSpanMm": [
+    23.966302,
+    57.925409
+  ],
+  "createdAt": "2026-12-03T05:26:16.528Z",
+  "color": "#e6e4ff",
+  "id": "issue-86"
+}

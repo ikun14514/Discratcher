@@ -1,0 +1,22 @@
+{
+  "driveModel": "HL-DT-ST DVDRAM GP65NB60 6D1M",
+  "mediaId": "RITEK F16",
+  "stamperCode": "VR5F16-01294",
+  "brand": "RiTEK",
+  "color": "#988eff",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.04819676473898,
+  "outerRadiusMm": 58.026478279404714,
+  "pitchLinear": 0.000016001019012744895,
+  "pitchQuadratic": -0.00003746514034807915,
+  "pitchCubic": 0.00002382639515360975,
+  "basePitchUm": 0.7402033036718084,
+  "rmsResidualDeg": 0.31825401427115174,
+  "measuredSpanMm": [
+    25.181211422306365,
+    57.057137036939835
+  ],
+  "createdAt": "2026-12-06T08:10:12.819Z",
+  "id": "issue-99"
+}

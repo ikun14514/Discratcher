@@ -1,0 +1,23 @@
+{
+  "driveModel": "HL-DT-ST DVD-RAM GHC0N MA01",
+  "mediaId": "",
+  "stamperCode": "MOSERBAER-CDR52XSDA 003 010202",
+  "brand": "铼德",
+  "media": "cd",
+  "totalSectors": 359633,
+  "channelBitLengthNm": 277.66208524226016,
+  "innerRadiusMm": 24.830120201972385,
+  "outerRadiusMm": 57.95583230588674,
+  "pitchLinear": 0.000015395528062314586,
+  "pitchQuadratic": -0.0000038786716097718305,
+  "pitchCubic": -0.000019058169980564417,
+  "basePitchUm": 1.4972408859448425,
+  "rmsResidualDeg": 0.6122911711431538,
+  "measuredSpanMm": [
+    25.911248391977978,
+    57.0016676538764
+  ],
+  "createdAt": "2026-12-12T03:21:24.555Z",
+  "color": "",
+  "id": "issue-128"
+}

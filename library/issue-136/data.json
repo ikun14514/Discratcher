@@ -1,0 +1,22 @@
+{
+  "driveModel": "HL-DT-ST DVD+-RW GU90N A1C3",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "GH006136",
+  "brand": "飞利浦",
+  "totalSectors": 2297888,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.93409403518525,
+  "outerRadiusMm": 57.987121030324595,
+  "pitchLinear": -0.000023419897529897504,
+  "pitchQuadratic": 0.00006782810127322048,
+  "pitchCubic": -0.000052404873181731695,
+  "basePitchUm": 0.7395503278789881,
+  "rmsResidualDeg": 0.6688406605389479,
+  "measuredSpanMm": [
+    25.072826134492015,
+    57.016801552605834
+  ],
+  "createdAt": "2026-12-13T05:35:56.743Z",
+  "color": "#4f3ef7",
+  "id": "issue-136"
+}

@@ -1,0 +1,22 @@
+{
+  "driveModel": "ASUS DRW-24D1ST   a 1.01",
+  "mediaId": "RITEKF1",
+  "stamperCode": "DR5F60-PW104",
+  "brand": "錸德檔案 DVD-R",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.06311115090203,
+  "outerRadiusMm": 58.19807719219601,
+  "pitchLinear": -0.00006136349057823982,
+  "pitchQuadratic": 0.00014881951397074396,
+  "pitchCubic": -0.00010120848324807347,
+  "basePitchUm": 0.745312503557992,
+  "rmsResidualDeg": 0.24612670701959477,
+  "measuredSpanMm": [
+    25.20309034367357,
+    57.2249443904837
+  ],
+  "createdAt": "2026-12-03T16:18:02.0751709Z",
+  "id": "issue-89",
+  "color": ""
+}

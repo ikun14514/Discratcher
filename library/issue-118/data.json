@@ -1,0 +1,23 @@
+{
+  "driveModel": "ASUS DRW-24D3ST 3.00",
+  "mediaId": "",
+  "stamperCode": "10129105",
+  "brand": "啄木鸟",
+  "media": "cd",
+  "totalSectors": 359633,
+  "channelBitLengthNm": 277.66208524226016,
+  "innerRadiusMm": 24.911504812126125,
+  "outerRadiusMm": 57.917390276595455,
+  "pitchLinear": 0.000009934018383771608,
+  "pitchQuadratic": -0.0000417888136427918,
+  "pitchCubic": 0.00004164209384341828,
+  "basePitchUm": 1.4925978767682095,
+  "rmsResidualDeg": 0.20813883852520945,
+  "measuredSpanMm": [
+    25.985974113040413,
+    56.96551243120161
+  ],
+  "createdAt": "2026-12-10T14:43:20.368Z",
+  "color": "",
+  "id": "issue-118"
+}

@@ -1,0 +1,23 @@
+{
+  "driveModel": "PIONEER DVD-RW DVRTD11RS 1.05",
+  "mediaId": "",
+  "stamperCode": "ZE6778-CDR-A80A AZO",
+  "brand": "Verbatim 62506 Crystal AZO",
+  "color": "#86cdf2",
+  "media": "cd",
+  "totalSectors": 359632,
+  "channelBitLengthNm": 277.66208524226016,
+  "innerRadiusMm": 24.83762629991583,
+  "outerRadiusMm": 58.00652850538311,
+  "pitchLinear": -0.00006622563470820654,
+  "pitchQuadratic": 0.00017391023035469012,
+  "pitchCubic": -0.00012696905938759643,
+  "basePitchUm": 1.5002640832167593,
+  "rmsResidualDeg": 0.6351645262648901,
+  "measuredSpanMm": [
+    25.92055618906954,
+    57.051295179416634
+  ],
+  "createdAt": "2026-12-07T16:52:51.068Z",
+  "id": "issue-104"
+}

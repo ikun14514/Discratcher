@@ -1,0 +1,22 @@
+{
+  "driveModel": "Lenovo Slim_USB_Burner LA01",
+  "mediaId": "MCC 004",
+  "stamperCode": "PR25014-P16",
+  "brand": "百诗嫚",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.09802382504905,
+  "outerRadiusMm": 58.02561539158323,
+  "pitchLinear": 0.000010218472599041516,
+  "pitchQuadratic": -0.00002438977962696985,
+  "pitchCubic": 0.000015707169881076868,
+  "basePitchUm": 0.7395403924725327,
+  "rmsResidualDeg": 0.05224396202912686,
+  "measuredSpanMm": [
+    25.227805559132456,
+    57.057138021757766
+  ],
+  "createdAt": "2026-12-13T04:56:28.175Z",
+  "color": "",
+  "id": "issue-135"
+}

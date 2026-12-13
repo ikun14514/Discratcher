@@ -1,0 +1,22 @@
+{
+  "driveModel": "TSSTcorp CDDVDW SH-224FB CM00",
+  "mediaId": "RITEKF1",
+  "stamperCode": "DR5F6O-PW104",
+  "brand": "爱国者",
+  "totalSectors": 2298496,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.063110763190036,
+  "outerRadiusMm": 58.233740439526805,
+  "pitchLinear": 0.00000290962659815404,
+  "pitchQuadratic": -0.000014959445558113518,
+  "pitchCubic": 0.00001434390746072782,
+  "basePitchUm": 0.7453081030944887,
+  "rmsResidualDeg": 0.7831943542958865,
+  "measuredSpanMm": [
+    25.20502484677198,
+    57.25964856163849
+  ],
+  "createdAt": "2026-12-12T08:51:02.277Z",
+  "color": "",
+  "id": "issue-133"
+}

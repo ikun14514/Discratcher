@@ -1,0 +1,22 @@
+{
+  "driveModel": "TSSTcorp CDDVDW SE-208DR SB00",
+  "mediaId": "CMC MAG M01",
+  "stamperCode": "CPDR47G-CSMWP03-492  0510",
+  "brand": "纽曼",
+  "color": "#5a4fc7",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.070792919181276,
+  "outerRadiusMm": 57.86048602694904,
+  "pitchLinear": 0.000054703220076549725,
+  "pitchQuadratic": -0.00013098789107028142,
+  "pitchCubic": 0.00008434167668546325,
+  "basePitchUm": 0.7348065071463104,
+  "rmsResidualDeg": 0.4003054554663405,
+  "measuredSpanMm": [
+    25.194719405651277,
+    56.895460675006035
+  ],
+  "createdAt": "2026-12-11T14:17:36.367Z",
+  "id": "issue-124"
+}

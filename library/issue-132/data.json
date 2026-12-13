@@ -1,0 +1,22 @@
+{
+  "driveModel": "TSSTcorp CDDVDW SH-224FB CM00",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMFP636FC08I43I83",
+  "brand": "飞利浦",
+  "totalSectors": 2297888,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.91158063677384,
+  "outerRadiusMm": 57.932292059203306,
+  "pitchLinear": 0.000029769522133214017,
+  "pitchQuadratic": -0.00008312208865567913,
+  "pitchCubic": 0.00006373785108123548,
+  "basePitchUm": 0.738146690700427,
+  "rmsResidualDeg": 0.632096804988582,
+  "measuredSpanMm": [
+    25.049227551572702,
+    56.96285248400358
+  ],
+  "createdAt": "2026-12-12T13:14:17.215Z",
+  "color": "",
+  "id": "issue-132"
+}

@@ -1,0 +1,22 @@
+{
+  "driveModel": "TSSTcorp CDDVDW SN-208FB LF01",
+  "mediaId": "MCC 03RG20",
+  "stamperCode": "ZE5788-DVR-J47F4 88AA0806",
+  "brand": "Verbatim威宝#43533",
+  "totalSectors": 2297888,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.991504659163517,
+  "outerRadiusMm": 57.96496004581724,
+  "pitchLinear": 0.00010509953396030492,
+  "pitchQuadratic": -0.0002679817238264143,
+  "pitchCubic": 0.0001872716557356835,
+  "basePitchUm": 0.7381302320747567,
+  "rmsResidualDeg": 0.41045031820574773,
+  "measuredSpanMm": [
+    25.12551482883404,
+    56.996087724782925
+  ],
+  "createdAt": "2026-12-07T16:29:17.864Z",
+  "color": "",
+  "id": "issue-110"
+}

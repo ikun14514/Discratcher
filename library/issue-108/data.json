@@ -1,0 +1,22 @@
+{
+  "driveModel": "MATSHITA DVD-RAM UJ8B0 1.00",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMC MAG. AM3",
+  "brand": "pdd-拾荒者-可打印",
+  "totalSectors": 2298496,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.095952346987364,
+  "outerRadiusMm": 57.84981854967384,
+  "pitchLinear": 0.0000825559693164286,
+  "pitchQuadratic": -0.00024380251339825787,
+  "pitchCubic": 0.0001952295729336295,
+  "basePitchUm": 0.7330700911519104,
+  "rmsResidualDeg": 0.7986969988871836,
+  "measuredSpanMm": [
+    25.21807341071555,
+    56.88529759099701
+  ],
+  "createdAt": "2026-12-08T12:16:09.602Z",
+  "color": "",
+  "id": "issue-108"
+}

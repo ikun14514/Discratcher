@@ -1,0 +1,22 @@
+{
+  "driveModel": "ASUS BW-16D1HT 3.11",
+  "mediaId": "",
+  "stamperCode": "CPDR47G-CSMWP03-6849 49CA0308",
+  "brand": "Lenovo thinkplus DVD+R 4.7GB/1-16X",
+  "color": "#ffffff",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.90829267373641,
+  "outerRadiusMm": 57.96252074963527,
+  "pitchLinear": -0.00005271299083027208,
+  "pitchQuadratic": 0.00007799177723239279,
+  "pitchCubic": -0.00004215238213616312,
+  "basePitchUm": 0.7400249013622633,
+  "rmsResidualDeg": 0,
+  "measuredSpanMm": [
+    23.90829267373641,
+    57.96252074963527
+  ],
+  "createdAt": "2026-12-04T18:51:27.209Z",
+  "id": "issue-94"
+}

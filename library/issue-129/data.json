@@ -1,0 +1,23 @@
+{
+  "driveModel": "Slimtype eBAU108  7 L YL0M",
+  "mediaId": "",
+  "stamperCode": "7E6778-CDR-A80A AZO",
+  "brand": "Verbatim 63305",
+  "color": "#a5cec6",
+  "media": "cd",
+  "totalSectors": 359632,
+  "channelBitLengthNm": 277.66208524226016,
+  "innerRadiusMm": 24.837622144340187,
+  "outerRadiusMm": 58.00663138964528,
+  "pitchLinear": 0.0001172280249806226,
+  "pitchQuadratic": -0.0003190448803527019,
+  "pitchCubic": 0.00023673183725443723,
+  "basePitchUm": 1.500241422647653,
+  "rmsResidualDeg": 0.3621075878302494,
+  "measuredSpanMm": [
+    25.92056402864299,
+    57.05130150490737
+  ],
+  "createdAt": "2026-12-12T07:02:12.887Z",
+  "id": "issue-129"
+}

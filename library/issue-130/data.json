@@ -1,0 +1,22 @@
+{
+  "driveModel": "Slimtype eBAU108  7 L YL0M",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMDR47G-CFMWM03-6865 65GR1328",
+  "brand": "紫光 竹之韵",
+  "totalSectors": 2297888,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.966297324697717,
+  "outerRadiusMm": 57.95450778984315,
+  "pitchLinear": 0.00006582377355775085,
+  "pitchQuadratic": -0.00016687619416651093,
+  "pitchCubic": 0.00011449438694306815,
+  "basePitchUm": 0.7381327436918438,
+  "rmsResidualDeg": 0.3819712277368936,
+  "measuredSpanMm": [
+    25.101446199008116,
+    56.985473881807174
+  ],
+  "createdAt": "2026-12-12T08:18:05.911Z",
+  "color": "#817ac3",
+  "id": "issue-130"
+}

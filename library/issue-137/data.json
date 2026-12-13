@@ -1,0 +1,22 @@
+{
+  "driveModel": "SONY DVD RW AD-7240S 1.61",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMDR47G-CFMWM03-5003 83EB0102",
+  "brand": "pdd-拾荒者-可打印",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.29999999999998,
+  "innerRadiusMm": 23.967787074498045,
+  "outerRadiusMm": 57.92601969624186,
+  "pitchLinear": 0.00008565925444677107,
+  "pitchQuadratic": -0.00021638417205695665,
+  "pitchCubic": 0.00014898988649165223,
+  "basePitchUm": 0.7381313641369642,
+  "rmsResidualDeg": 0.19248355199251083,
+  "measuredSpanMm": [
+    25.101322126064662,
+    56.957677775632625
+  ],
+  "createdAt": "2026-11-13T07:13:49.101Z",
+  "color": "",
+  "id": "issue-137"
+}

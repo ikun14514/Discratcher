@@ -1,0 +1,22 @@
+{
+  "driveModel": "ThinkPad Ultraslim DVD PL3M",
+  "mediaId": "RITEK F16",
+  "stamperCode": "Lenovo DVD+R 4.7GB/1-16X",
+  "brand": "Lenovo thinkplus DVD+R 4.7GB/1-16X",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.048193304940455,
+  "outerRadiusMm": 58.026481263261275,
+  "pitchLinear": 0.0000190918217397106,
+  "pitchQuadratic": -0.00004467579129330025,
+  "pitchCubic": 0.00002858584580395579,
+  "basePitchUm": 0.7402031858583157,
+  "rmsResidualDeg": 0.24328927889917676,
+  "measuredSpanMm": [
+    25.18120070401022,
+    57.05714493842192
+  ],
+  "createdAt": "2026-12-08T13:21:59.492Z",
+  "color": "",
+  "id": "issue-109"
+}

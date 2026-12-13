@@ -1,0 +1,22 @@
+{
+  "driveModel": "hp DVD A  DS8ACSH LHS3",
+  "mediaId": "CMC MAG. AM3",
+  "stamperCode": "CMDR47G-CFMWMO3-0002 W410",
+  "brand": "Iron Disc",
+  "totalSectors": 2298496,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.180273434054456,
+  "outerRadiusMm": 57.92372386578065,
+  "pitchLinear": -0.0001583694085605958,
+  "pitchQuadratic": 0.0004152157115069121,
+  "pitchCubic": -0.00029735331870637047,
+  "basePitchUm": 0.7342777504809308,
+  "rmsResidualDeg": 0.28301136154223316,
+  "measuredSpanMm": [
+    25.300436238181316,
+    56.95902525674955
+  ],
+  "createdAt": "2026-12-11T07:57:16.567Z",
+  "color": "",
+  "id": "issue-121"
+}

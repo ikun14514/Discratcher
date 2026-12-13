@@ -1,0 +1,22 @@
+{
+  "driveModel": "ASUS SDRW-08D2S-U A801",
+  "mediaId": "RITEK 004",
+  "stamperCode": "RITEK 004",
+  "brand": "联想thinkplus",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.94166550416242,
+  "outerRadiusMm": 58.14376690333473,
+  "pitchLinear": -0.0001749634002508574,
+  "pitchQuadratic": 0.000421491733940322,
+  "pitchCubic": -0.00027599849653435927,
+  "basePitchUm": 0.7451898879659391,
+  "rmsResidualDeg": 0.5963495672672212,
+  "measuredSpanMm": [
+    25.086963863428902,
+    57.169873482650914
+  ],
+  "createdAt": "2026-12-05T06:51:37.724Z",
+  "color": "#68629b",
+  "id": "issue-96"
+}

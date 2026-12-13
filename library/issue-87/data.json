@@ -1,0 +1,22 @@
+{
+  "driveModel": "HL-DT-ST DVDRAM GUD1N 1.01",
+  "mediaId": "RITEKG0401",
+  "stamperCode": "DR2A02-00179",
+  "brand": "RITEK",
+  "color": "#87a8a1",
+  "totalSectors": 714544,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 23.90848943308312,
+  "outerRadiusMm": 37.994039720955534,
+  "pitchLinear": -0.00006133744064708784,
+  "pitchQuadratic": 0.00016296542239941527,
+  "pitchCubic": -0.00011788812485898912,
+  "basePitchUm": 0.7433601571145241,
+  "rmsResidualDeg": 0.13636441353167136,
+  "measuredSpanMm": [
+    24.270775588003737,
+    37.53209823694644
+  ],
+  "createdAt": "2026-12-03T06:31:51.891Z",
+  "id": "issue-87"
+}

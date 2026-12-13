@@ -1,0 +1,22 @@
+{
+  "driveModel": "MATSHITA DVD-RAM UJ8E1 1.00",
+  "mediaId": "",
+  "stamperCode": "Banana DVD-R GSD-B-401 Li112117D",
+  "brand": "Banana",
+  "color": "#87cefb",
+  "totalSectors": 2295104,
+  "channelBitLengthNm": 133.3,
+  "innerRadiusMm": 24.012425295695444,
+  "outerRadiusMm": 58.045986462668125,
+  "pitchLinear": 2.1961238998888098E-8,
+  "pitchQuadratic": -6.281895399149738E-8,
+  "pitchCubic": 4.9553193646488466E-8,
+  "basePitchUm": 0.7412617229017032,
+  "rmsResidualDeg": 0,
+  "measuredSpanMm": [
+    24.012425295695444,
+    58.045986462668125
+  ],
+  "createdAt": "2026-12-08T15:21:37.968Z",
+  "id": "issue-127"
+}
