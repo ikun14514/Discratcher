@@ -853,7 +853,14 @@ fn burn_dvdr_dao(
             }
             std::thread::sleep(Duration::from_millis(200));
         }
-        if probe.current_profile() != Some(mmc::PROFILE_DVDR_SEQ) || probe.disc_status() != Some(0) {
+        // A blank single-layer DVD-R or DVD+R can both use MMC DAO, which writes the
+        // carved dark/light byte pattern straight to the medium. IMAPI2 re-encodes the
+        // image with normal ECC and scrambling, which destroys the visible pattern.
+        // DVD+R is only attempted on a blank disc: if this drive refuses DAO setup the
+        // error is raised before any WRITE, so the caller can still fall back to IMAPI2.
+        let dao_profile = matches!(probe.current_profile(),
+            Some(mmc::PROFILE_DVDR_SEQ) | Some(mmc::PROFILE_DVDR_PLUS_SEQ));
+        if !dao_profile || probe.disc_status() != Some(0) {
             return Err(DaoBurnError::Unsupported);
         }
     }

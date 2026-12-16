@@ -505,6 +505,7 @@ pub mod mmc {
     }
 
     pub const PROFILE_DVDR_SEQ: u16 = 0x0011;
+    pub const PROFILE_DVDR_PLUS_SEQ: u16 = 0x001B;
 
     /// SET CD SPEED with plain rotation control, the mode every measured disc used.
     pub fn set_speed(kbps: u16) -> [u8; 12] {
